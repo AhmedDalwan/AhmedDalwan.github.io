@@ -213,7 +213,7 @@ function initScrollAnimations() {
 
     // Add fade-in to common elements
     const animatedElements = document.querySelectorAll(
-        '.section-header, .skill-category-block, .service-card, .timeline-item, .course-item, .about-text, .about-visual, .contact-simple'
+        '.section-header, .skill-category-block, .service-card, .khamsat-services, .timeline-item, .course-item, .about-text, .about-visual, .contact-simple'
     );
 
     animatedElements.forEach((el, i) => {

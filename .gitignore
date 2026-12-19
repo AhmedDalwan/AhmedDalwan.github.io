@@ -1,0 +1,6 @@
+# Local preview / Node.js files (not needed for GitHub Pages)
+node_modules/
+package.json
+package-lock.json
+bun.lock
+server.js

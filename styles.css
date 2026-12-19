@@ -1327,6 +1327,129 @@ body[dir="rtl"] .service-row-priority {
     background: linear-gradient(-90deg, rgba(20, 184, 166, 0.08), transparent 60%);
 }
 
+/* ===== KHAMSAT SERVICES EMBEDS ===== */
+.khamsat-services {
+    margin-top: 64px;
+    padding: 36px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.khamsat-services::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.08), transparent 70%);
+    pointer-events: none;
+}
+
+.khamsat-services-header {
+    position: relative;
+    z-index: 1;
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+.khamsat-services-title-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.khamsat-services-title {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.5vw, 26px);
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+body[dir="rtl"] .khamsat-services-title {
+    font-family: var(--font-arabic-display);
+}
+
+.khamsat-services-desc {
+    color: var(--text-secondary);
+    font-size: 14.5px;
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.khamsat-services-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.khamsat-embed-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.khamsat-embed-item .khamsat-embed {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Fallback link styling if embed.js has not rendered yet or is blocked */
+.khamsat-embed-item .khamsat-embed > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 112px;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-family: var(--font-arabic);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.7;
+    text-align: center;
+    direction: rtl;
+    transition: all var(--transition-medium);
+}
+
+.khamsat-embed-item .khamsat-embed > a:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-light);
+    background: var(--bg-elevated);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 1024px) {
+    .khamsat-services-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .khamsat-services {
+        padding: 24px 18px;
+        margin-top: 48px;
+    }
+
+    .khamsat-services-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ===== EDUCATION / TIMELINE ===== */
 .education {
     padding: var(--section-padding) 0;
