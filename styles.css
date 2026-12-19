@@ -1327,9 +1327,128 @@ body[dir="rtl"] .service-row-priority {
     background: linear-gradient(-90deg, rgba(20, 184, 166, 0.08), transparent 60%);
 }
 
+/* ===== MOSTAQL HIRE CTA ===== */
+.mostaql-cta {
+    margin-top: 64px;
+    padding: 32px 36px;
+    background: var(--bg-card);
+    border: 1px solid rgba(35, 134, 200, 0.35);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-medium);
+}
+
+.mostaql-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 0% 50%, rgba(35, 134, 200, 0.14), transparent 65%);
+    pointer-events: none;
+}
+
+body[dir="rtl"] .mostaql-cta::before {
+    background: radial-gradient(circle at 100% 50%, rgba(35, 134, 200, 0.14), transparent 65%);
+}
+
+.mostaql-cta:hover {
+    border-color: rgba(35, 134, 200, 0.65);
+    box-shadow: 0 12px 36px rgba(35, 134, 200, 0.18);
+}
+
+.mostaql-cta-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.mostaql-cta-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.mostaql-cta-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.mostaql-cta-text {
+    min-width: 0;
+}
+
+.mostaql-cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.5vw, 25px);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+body[dir="rtl"] .mostaql-cta-title {
+    font-family: var(--font-arabic-display);
+}
+
+.mostaql-cta-desc {
+    color: var(--text-secondary);
+    font-size: 14.5px;
+    line-height: 1.7;
+    max-width: 580px;
+}
+
+.mostaql-cta-btn {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #2386c8 0%, #1f6fd1 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(35, 134, 200, 0.3);
+    white-space: nowrap;
+}
+
+.mostaql-cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(35, 134, 200, 0.45);
+}
+
+@media (max-width: 900px) {
+    .mostaql-cta {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 26px 22px;
+    }
+
+    .mostaql-cta-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 680px) {
+    .mostaql-cta {
+        margin-top: 48px;
+    }
+
+    .mostaql-cta-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+}
+
 /* ===== KHAMSAT SERVICES EMBEDS ===== */
 .khamsat-services {
-    margin-top: 64px;
+    margin-top: 28px;
     padding: 36px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
