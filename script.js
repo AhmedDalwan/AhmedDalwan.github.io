@@ -1,12 +1,5 @@
-// ===== TRANSLATIONS =====
-const translations = {
-    en: { dir: 'ltr', langCode: 'en' },
-    ar: { dir: 'rtl', langCode: 'ar' }
-};
-
 // ===== INITIALIZATION =====
 document.addEventListener('DOMContentLoaded', () => {
-    initLanguage();
     initNavbar();
     initMobileMenu();
     initParticles();
@@ -16,68 +9,21 @@ document.addEventListener('DOMContentLoaded', () => {
     setCurrentYear();
 });
 
-// ===== LANGUAGE TOGGLE =====
-function initLanguage() {
-    // Detect browser language
-    const browserLang = navigator.language || navigator.userLanguage;
-    const isArabic = browserLang.toLowerCase().startsWith('ar');
-    const savedLang = localStorage.getItem('preferred-lang');
-    const initialLang = savedLang || (isArabic ? 'ar' : 'en');
-
-    setLanguage(initialLang);
-
-    const langToggle = document.getElementById('langToggle');
-    langToggle.addEventListener('click', () => {
-        const currentLang = document.documentElement.getAttribute('lang');
-        const newLang = currentLang === 'en' ? 'ar' : 'en';
-        setLanguage(newLang);
-        localStorage.setItem('preferred-lang', newLang);
-    });
-}
-
-function setLanguage(lang) {
-    const html = document.documentElement;
-    const body = document.body;
-
-    html.setAttribute('lang', lang);
-    html.setAttribute('dir', translations[lang].dir);
-    body.setAttribute('dir', translations[lang].dir);
-
-    // Update all elements with data-en/data-ar
-    document.querySelectorAll('[data-en], [data-ar]').forEach(el => {
-        const text = el.getAttribute(`data-${lang}`);
-        if (text) {
-            el.textContent = text;
-        }
-    });
-
-    // Update language toggle button
-    const langCurrent = document.querySelector('.lang-current');
-    const langOther = document.querySelector('.lang-other');
-    if (lang === 'en') {
-        langCurrent.textContent = 'EN';
-        langOther.textContent = 'AR';
-    } else {
-        langCurrent.textContent = 'AR';
-        langOther.textContent = 'EN';
-    }
-}
-
 // ===== NAVBAR =====
 function initNavbar() {
     const navbar = document.querySelector('.navbar');
     const navLinks = document.querySelectorAll('.nav-link');
     const sections = document.querySelectorAll('section[id]');
 
-    // Scroll behavior
-    window.addEventListener('scroll', () => {
+    if (!navbar) return;
+
+    const updateActiveNav = () => {
         if (window.scrollY > 50) {
             navbar.classList.add('scrolled');
         } else {
             navbar.classList.remove('scrolled');
         }
 
-        // Active link
         let current = '';
         sections.forEach(section => {
             const sectionTop = section.offsetTop - 120;
@@ -92,15 +38,21 @@ function initNavbar() {
                 link.classList.add('active');
             }
         });
-    });
+    };
 
-    // Smooth scroll & close mobile menu on link click
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    updateActiveNav();
+
+    // Close mobile menu on link click
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
             const navMenu = document.getElementById('navMenu');
             const menuToggle = document.getElementById('menuToggle');
-            navMenu.classList.remove('active');
-            menuToggle.classList.remove('active');
+            if (navMenu) navMenu.classList.remove('active');
+            if (menuToggle) {
+                menuToggle.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            }
         });
     });
 }
@@ -109,27 +61,31 @@ function initNavbar() {
 function initMobileMenu() {
     const menuToggle = document.getElementById('menuToggle');
     const navMenu = document.getElementById('navMenu');
+    if (!menuToggle || !navMenu) return;
 
     menuToggle.addEventListener('click', () => {
-        menuToggle.classList.toggle('active');
-        navMenu.classList.toggle('active');
+        const isOpen = navMenu.classList.toggle('active');
+        menuToggle.classList.toggle('active', isOpen);
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
 }
 
 // ===== PARTICLES BACKGROUND =====
 function initParticles() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     const canvas = document.getElementById('particles-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
     let particles = [];
+    let resizeTimer = null;
 
     function resize() {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
     }
-    resize();
-    window.addEventListener('resize', resize);
 
     class Particle {
         constructor() {
@@ -159,7 +115,7 @@ function initParticles() {
 
     function initParticleArray() {
         particles = [];
-        const count = Math.floor((canvas.width * canvas.height) / 18000);
+        const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 18000));
         for (let i = 0; i < count; i++) {
             particles.push(new Particle());
         }
@@ -195,30 +151,44 @@ function initParticles() {
         requestAnimationFrame(animate);
     }
 
+    resize();
     initParticleArray();
     animate();
 
-    window.addEventListener('resize', initParticleArray);
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            resize();
+            initParticleArray();
+        }, 200);
+    }, { passive: true });
 }
 
 // ===== SCROLL ANIMATIONS =====
 function initScrollAnimations() {
+    if (!('IntersectionObserver' in window)) return;
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
+                const el = entry.target;
+                el.classList.add('visible');
+                const clearDelay = () => {
+                    el.style.transitionDelay = '';
+                };
+                setTimeout(clearDelay, 950);
+                observer.unobserve(el);
             }
         });
     }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-    // Add fade-in to common elements
     const animatedElements = document.querySelectorAll(
-        '.section-header, .skill-category-block, .service-card, .mostaql-cta, .khamsat-services, .timeline-item, .course-item, .about-text, .about-visual, .contact-simple'
+        '.section-header, .skill-category-block, .service-row, .mostaql-cta, .khamsat-services, .timeline-item, .about-text, .about-visual, .contact-simple'
     );
 
     animatedElements.forEach((el, i) => {
         el.classList.add('fade-in-up');
-        el.style.transitionDelay = `${(i % 4) * 0.1}s`;
+        el.style.transitionDelay = `${(i % 4) * 0.08}s`;
         observer.observe(el);
     });
 }
@@ -234,101 +204,83 @@ function initScrollToTop() {
         } else {
             scrollTopBtn.classList.remove('visible');
         }
-    });
+    }, { passive: true });
 
     scrollTopBtn.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 }
 
-// ===== REVIEWS MARQUEE (card-by-card, seamless & non-stop) =====
+// ===== REVIEWS CAROUSEL (manual swipe / drag / buttons) =====
 function initReviewsMarquee() {
     const wrapper = document.querySelector('.reviews-marquee-wrapper');
     const track = document.getElementById('reviewsTrack');
+    const prevBtn = document.getElementById('reviewsPrev');
+    const nextBtn = document.getElementById('reviewsNext');
     if (!wrapper || !track) return;
 
-    const originalCards = Array.from(track.children);
-    const totalOriginal = originalCards.length;
-    if (totalOriginal === 0) return;
-
-    // Duplicate the full set once so the loop is seamless (never runs out of cards)
-    originalCards.forEach(card => {
-        const clone = card.cloneNode(true);
-        clone.setAttribute('aria-hidden', 'true');
-        clone.querySelectorAll('a, button').forEach(el => el.setAttribute('tabindex', '-1'));
-        track.appendChild(clone);
-    });
-
-    const STEP_DURATION = 500; // ms — matches the requested 0.5s speed
-    const PAUSE_BETWEEN_STEPS = 1600; // ms — how long a card "rests" before moving again
-
-    let position = 0;
-    let isHovered = false;
-    let stepTimer = null;
-    let resizeTimer = null;
-
-    function getStepDistance() {
-        const firstCard = track.children[0];
-        if (!firstCard) return 0;
+    const getStepDistance = () => {
+        const firstCard = track.querySelector('.review-card');
+        if (!firstCard) return 380;
         const trackStyles = getComputedStyle(track);
-        const gap = parseFloat(trackStyles.columnGap || trackStyles.gap) || 24;
+        const gap = parseFloat(trackStyles.columnGap || trackStyles.gap) || 18;
         return firstCard.getBoundingClientRect().width + gap;
+    };
+
+    const isRtl = () => document.documentElement.getAttribute('dir') === 'rtl';
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            const delta = isRtl() ? getStepDistance() : -getStepDistance();
+            wrapper.scrollBy({ left: delta, behavior: 'smooth' });
+        });
     }
 
-    function getDirectionSign() {
-        return document.documentElement.getAttribute('dir') === 'rtl' ? 1 : -1;
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            const delta = isRtl() ? -getStepDistance() : getStepDistance();
+            wrapper.scrollBy({ left: delta, behavior: 'smooth' });
+        });
     }
 
-    function moveStep() {
-        if (isHovered) return;
+    let isPointerDown = false;
+    let hasDragged = false;
+    let startX = 0;
+    let startScrollLeft = 0;
 
-        const distance = getStepDistance();
-        position += 1;
-
-        track.style.transition = `transform ${STEP_DURATION}ms ease`;
-        track.style.transform = `translateX(${getDirectionSign() * position * distance}px)`;
-
-        // Once we've shifted through one full original set, snap back invisibly
-        if (position === totalOriginal) {
-            setTimeout(() => {
-                track.style.transition = 'none';
-                track.style.transform = 'translateX(0px)';
-                position = 0;
-                // Force reflow so the next transition re-applies correctly
-                void track.offsetWidth;
-            }, STEP_DURATION);
-        }
-    }
-
-    function start() {
-        stop();
-        stepTimer = setInterval(moveStep, PAUSE_BETWEEN_STEPS);
-    }
-
-    function stop() {
-        if (stepTimer) clearInterval(stepTimer);
-        stepTimer = null;
-    }
-
-    wrapper.addEventListener('mouseenter', () => { isHovered = true; });
-    wrapper.addEventListener('mouseleave', () => { isHovered = false; });
-    wrapper.addEventListener('touchstart', () => { isHovered = true; }, { passive: true });
-    wrapper.addEventListener('touchend', () => {
-        setTimeout(() => { isHovered = false; }, 1200);
-    }, { passive: true });
-
-    // Recalculate cleanly on resize/orientation change without breaking the animation
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            track.style.transition = 'none';
-            track.style.transform = 'translateX(0px)';
-            position = 0;
-            void track.offsetWidth;
-        }, 200);
+    wrapper.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (e.button !== 0) return;
+        isPointerDown = true;
+        hasDragged = false;
+        startX = e.clientX;
+        startScrollLeft = wrapper.scrollLeft;
+        wrapper.classList.add('is-dragging');
     });
 
-    start();
+    window.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 6) hasDragged = true;
+        wrapper.scrollLeft = startScrollLeft - dx;
+    });
+
+    const endDrag = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        wrapper.classList.remove('is-dragging');
+    };
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    wrapper.addEventListener('click', (e) => {
+        if (hasDragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            hasDragged = false;
+        }
+    }, true);
 }
 
 // ===== CURRENT YEAR =====
